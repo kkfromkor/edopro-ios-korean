@@ -1,11 +1,11 @@
 # EDOPro 한국어 iOS 포팅
 
-2026-11-21 iOS 터치 좌표 보정과 인게임 화면 배율 200%를 적용한 build 5의 컴파일·서명·IPA 패키징을 완료했습니다. 수정 후 실제 기기의 터치 확인은 별도로 필요합니다.
+2026-12-06 기본 덱 삭제 처리와 삭제 상태 유지를 수정한 build 7의 컴파일·서명·IPA 패키징을 완료했습니다. 기존 터치 보정과 인게임 화면 배율 200%는 유지합니다. LiveContainer 실기기 확인은 별도로 필요합니다.
 
-- [IPA 다운로드](https://github.com/kkfromkor/edopro-ios-korean/releases/download/ios-korean-5/EDOPro-Korean-arm64.ipa) (134,570,941 bytes)
-- [성공한 빌드](https://github.com/kkfromkor/edopro-ios-korean/actions/runs/44765121213), 소스 `24fc71ac0b36d63a0bc676871127ec18aba019a9`
-- SHA-256: `fa05070ea1d8e01baf67b7a881731a16cab681f53c0e22ac85bb2a9d09e31aa8`
-- C++ 터치 좌표·설정 이전 검사, 리소스 21,424개, 통합 검사 5개, ARM64/iPhoneOS 바이너리·시스템 라이브러리 의존성·서명 존재·IPA 내 모든 리소스 해시 검사 통과
+- [IPA 다운로드](https://github.com/kkfromkor/edopro-ios-korean/releases/download/ios-korean-7/EDOPro-Korean-arm64.ipa) (134,574,656 bytes)
+- [성공한 빌드](https://github.com/kkfromkor/edopro-ios-korean/actions/runs/47662298345), 소스 `8cbac008580a6b43917da29d27d22bde37eefc21`
+- SHA-256: `ae62f49f8507d43cee5100cd38d22ecc21ea569beba0c3e2abe05d325b9af666`
+- Apple Foundation 덱 저장소 검사, C++ 터치 좌표·설정 이전 검사, 리소스 21,424개, 통합 검사 5개, ARM64/iPhoneOS 바이너리·시스템 라이브러리 의존성·서명 존재·IPA 내 모든 리소스 해시 검사 통과
 
 2026-11-20 로컬 검증: 리소스 21,423개 생성, 한국어 DB 6종 SQLite 무결성 검사, 현대 한글 11,172자 폰트 검사, 통합 검사 4개, Python 구문·Bash 구문·`git diff --check` 통과. 기본 한국어 `cards.cdb`에는 14,546개 항목이 있고 그중 14,459개 이름에 한글이 포함되어 있습니다. 이는 번역 완성률을 뜻하지 않습니다.
 
@@ -52,7 +52,7 @@ Windows PowerShell만으로 iOS 바이너리를 컴파일할 수는 없습니다
 
 공개 소스 저장소: https://github.com/kkfromkor/edopro-ios-korean
 
-`.github/workflows/ios-korean.yml`은 `ios-korean` 브랜치 업로드 또는 수동 실행으로 빌드합니다. 성공 시 검사 결과와 IPA를 공개 시험 릴리스에 올립니다. `ios-korean-5` 릴리스까지 전체 과정이 성공했습니다.
+`.github/workflows/ios-korean.yml`은 `ios-korean` 브랜치 업로드 또는 수동 실행으로 빌드합니다. 성공 시 검사 결과와 IPA를 공개 시험 릴리스에 올립니다. `ios-korean-7` 릴리스까지 전체 과정이 성공했습니다.
 
 1. 원본의 cctools iOS 툴체인과 ARM64 vcpkg 의존성 설치
 2. `bash porting/ios/build.sh` 실행: 정적 듀얼 엔진/Lua를 포함한 `ygopro` 타깃 빌드
@@ -65,7 +65,15 @@ ad hoc 서명은 일반 아이폰 설치용 개발자 서명이 아닙니다. �
 
 ## 초기 iOS 변경
 
-`gframe/iOS/porting_ios.mm`에서 앱 안의 `EDOProResources`를 Documents 폴더에 복사한 후 시작하도록 연결했습니다. 이미 존재하는 파일은 건드리지 않아 설정·덱을 보존합니다. 번역 갱신은 언어 저장소가 담당합니다. 번들 리소스 자체의 업그레이드 정책은 후속 작업입니다.
+`gframe/iOS/porting_ios.mm`에서 앱 안의 `EDOProResources`를 Documents 폴더에 복사한 후 시작하도록 연결했습니다. 이미 존재하는 파일은 건드리지 않아 설정·덱을 보존합니다. 기본 덱은 최초 설치 때만 복사하며 삭제한 덱을 재생성하지 않습니다. 번역 갱신은 언어 저장소가 담당합니다. 나머지 번들 리소스 자체의 업그레이드 정책은 후속 작업입니다.
+
+## 기본 덱 삭제 대응
+
+LiveContainer에서 기본 덱 삭제 확인 후에도 목록에 남는다는 보고에 대응했습니다. 기존 코드는 POSIX 삭제 실패를 화면에 알리지 않았습니다. iOS에서는 `ios_deck_storage.mm`의 Foundation 파일 API를 사용하고, 권한 오류가 발생하면 선택한 덱 파일과 덱 디렉터리의 잠금·쓰기 속성을 복구한 후 다시 삭제합니다. 실패 사유는 화면과 로그에 남기며 마지막 덱 삭제 후 편집 화면도 비웁니다. 이 대응은 보고된 기기의 원인을 확정한 것은 아닙니다.
+
+별도로 확인한 기본 덱 자동 복구 문제도 수정했습니다. Documents의 `.edopro-decks-initialized`에 초기화 완료를 기록하고, 마커가 없는 이전 버전도 기존 설정과 덱 폴더가 있으면 그 내용을 유지합니다. 사용자 편집 파일을 덮어쓰거나 지운 기본 덱을 다시 채우지 않습니다.
+
+macOS 15의 실제 Foundation API 테스트에서 잠긴 복사본의 삭제, 한국어·특수문자 파일명, 재실행·업데이트 시 삭제 유지, 사용자 파일 보존, 삭제 실패 반환과 심볼릭 링크 처리를 검증했습니다. LiveContainer 기기에서의 재확인은 필요합니다.
 
 ## 터치와 화면 배율 수정
 
