@@ -15,6 +15,7 @@
 #include "single_mode.h"
 #include "client_card.h"
 #include "fmt.h"
+#include "logging.h"
 
 namespace ygo {
 
@@ -399,7 +400,11 @@ bool DeckBuilder::OnEvent(const irr::SEvent& event) {
 				switch(prev_operation) {
 				case BUTTON_DELETE_DECK : {
 					int sel = mainGame->cbDBDecks->getSelected();
-					if(DeckManager::DeleteDeck(current_deck, Utils::ToPathString(mainGame->cbDBDecks->getItem(sel)))) {
+					if(sel < 0 || sel >= static_cast<int>(mainGame->cbDBDecks->getItemCount()))
+						break;
+					const std::wstring name = mainGame->cbDBDecks->getItem(sel);
+					std::string error;
+					if(DeckManager::DeleteDeck(current_deck, Utils::ToPathString(name), &error)) {
 						mainGame->cbDBDecks->removeItem(sel);
 						int count = mainGame->cbDBDecks->getItemCount();
 						if(sel >= count)
@@ -407,9 +412,20 @@ bool DeckBuilder::OnEvent(const irr::SEvent& event) {
 						mainGame->cbDBDecks->setSelected(sel);
 						if(sel != -1)
 							mainGame->deckBuilder.SetCurrentDeckFromFile(Utils::ToPathString(mainGame->cbDBDecks->getItem(sel)), true);
+						else {
+							ClearDeck();
+							mainGame->ebDeckname->setText(L"");
+						}
 						mainGame->stACMessage->setText(gDataManager->GetSysString(1338).data());
 						mainGame->PopupElement(mainGame->wACMessage, 20);
 						prev_deck = sel;
+					} else {
+						ErrorLog("Failed to delete deck '{}': {}", BufferIO::EncodeUTF8(name), error);
+#if EDOPRO_IOS
+						mainGame->PopupMessage(epro::format(L"덱 삭제에 실패했습니다.\n{}\n{}", name, BufferIO::DecodeUTF8(error)));
+#else
+						mainGame->PopupMessage(epro::format(L"Failed to delete deck.\n{}\n{}", name, BufferIO::DecodeUTF8(error)));
+#endif
 					}
 					break;
 				}

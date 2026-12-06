@@ -11,6 +11,7 @@
 #include "../game.h"
 #include "porting_ios.h"
 #include "ios_layout.h"
+#include "ios_deck_storage.h"
 
 static epro::mutex* queued_messages_mutex;
 static std::deque<std::function<void()>>* events;
@@ -287,7 +288,18 @@ bool prepareBundledResources(const epro::path_string& workdir) {
 			return true; // Preserve support for upstream packages without bundled data.
 		NSString* destination = [NSString stringWithUTF8String:workdir.c_str()];
 		NSFileManager* manager = [NSFileManager defaultManager];
-		for(NSString* relative in [manager enumeratorAtPath:source]) {
+		const bool existingInstall = [manager fileExistsAtPath:[destination stringByAppendingPathComponent:@"config/system.conf"]];
+		std::string deckError;
+		if(!ios::seedBundledDecks(source.UTF8String, workdir, existingInstall, deckError)) {
+			NSLog(@"EDOPro deck setup failed: %s", deckError.c_str());
+			return false;
+		}
+		NSDirectoryEnumerator* enumerator = [manager enumeratorAtPath:source];
+		for(NSString* relative in enumerator) {
+			if([relative isEqual:@"deck"]) {
+				[enumerator skipDescendants];
+				continue;
+			}
 			NSString* input = [source stringByAppendingPathComponent:relative];
 			NSString* output = [destination stringByAppendingPathComponent:relative];
 			BOOL isDirectory = NO;

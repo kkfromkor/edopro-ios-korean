@@ -12,6 +12,9 @@
 #include "file_stream.h"
 #include "fmt.h"
 #include "game_config.h"
+#if EDOPRO_IOS
+#include "iOS/ios_deck_storage.h"
+#endif
 
 namespace ygo {
 const CardDataC* DeckManager::GetDummyOrMappedCardData(uint32_t code) const {
@@ -595,8 +598,18 @@ bool DeckManager::ImportDeckBase64Omega(Deck& deck, epro::wstringview buffer) {
 	LoadDeckFromBuffer(deck, reinterpret_cast<uint32_t*>(out_buf + 2), mainc, sidec);
 	return true;
 }
-bool DeckManager::DeleteDeck([[maybe_unused]] Deck& deck, epro::path_stringview name) {
-	return Utils::FileDelete(GetDeckPath(name));
+bool DeckManager::DeleteDeck([[maybe_unused]] Deck& deck, epro::path_stringview name, std::string* error) {
+#if EDOPRO_IOS
+	std::string message;
+	const bool deleted = porting::ios::removeDeckFile(std::string(GetDeckFolder()), std::string(name), message);
+	if(error)
+		*error = std::move(message);
+#else
+	const bool deleted = Utils::FileDelete(GetDeckPath(name));
+	if(error)
+		*error = deleted ? "" : std::string(Utils::GetLastErrorString());
+#endif
+	return deleted;
 }
 bool DeckManager::RenameDeck(epro::path_stringview oldname, epro::path_stringview newname) {
 	return Utils::FileMove(GetDeckPath(oldname), GetDeckPath(newname));

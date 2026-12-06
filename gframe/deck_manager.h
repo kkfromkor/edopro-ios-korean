@@ -85,7 +85,7 @@ public:
 	static std::wstring ExportDeckCardNames(Deck deck);
 	static void ImportDeckYdke(Deck& deck, epro::wstringview buffer);
 	static bool ImportDeckBase64Omega(Deck& deck, epro::wstringview buffer);
-	static bool DeleteDeck(Deck& deck, epro::path_stringview name);
+	static bool DeleteDeck(Deck& deck, epro::path_stringview name, std::string* error = nullptr);
 	static bool RenameDeck(epro::path_stringview oldname, epro::path_stringview newname);
 };
 

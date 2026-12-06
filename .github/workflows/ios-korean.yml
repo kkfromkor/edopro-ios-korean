@@ -10,7 +10,19 @@ permissions:
   contents: write
 
 jobs:
+  deck-storage-tests:
+    runs-on: macos-14
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test native Apple deck storage and upgrade behavior
+        run: |
+          clang++ -std=c++17 -Wall -Wextra -Werror -framework Foundation \
+            gframe/iOS/ios_deck_storage.mm porting/ios/tests/ios_deck_storage_test.mm \
+            -o /tmp/ios-deck-storage-test
+          /tmp/ios-deck-storage-test
   ios-arm64:
+    needs: deck-storage-tests
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
