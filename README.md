@@ -1,8 +1,8 @@
 # EDOPro 한국어 iOS 시험판
 
-[IPA 다운로드 · 약 135 MB](https://github.com/kkfromkor/edopro-ios-korean/releases/download/ios-korean-8/EDOPro-Korean-arm64.ipa) · [릴리스와 검증 결과](https://github.com/kkfromkor/edopro-ios-korean/releases/tag/ios-korean-8) · [포팅 작업 안내](porting/ios/README.md)
+[IPA 다운로드 · 약 135 MB](https://github.com/kkfromkor/edopro-ios-korean/releases/download/ios-korean-11/EDOPro-Korean-arm64.ipa) · [릴리스와 검증 결과](https://github.com/kkfromkor/edopro-ios-korean/releases/tag/ios-korean-11) · [포팅 작업 안내](porting/ios/README.md)
 
-한국어 카드 DB·메뉴·폰트와 공식 이미지 다운로드 설정을 포함한 비공식 ARM64 포트입니다. build 8은 정규 한글 패치 6개와 델타 패치 20개 DB 전부를 포함하며, 백아 11개 ID의 이름·효과 번역과 병합 시 기존 한국어 보존을 검증했습니다. 기존 설치도 번역을 갱신하고 덱·사용자 설정을 유지합니다. 터치 좌표 보정, 화면 배율 200%, 기본 덱 삭제 수정도 포함합니다. Apple 업데이트 검사·컴파일·서명·전체 리소스 검사를 통과했으며 LiveContainer 실기기 확인은 별도로 필요합니다. 원본 패치에 아직 없는 번역은 포함되지 않습니다. 일반 사이드로딩 설치에는 재서명이 필요합니다.
+한국어 카드 DB·메뉴·폰트와 공식 이미지 다운로드 설정을 포함한 비공식 ARM64 포트입니다. build 11은 번역 DB가 있어도 카드 이름·효과가 영어로 남을 수 있는 연결 오류를 수정합니다. build 8의 실제 로더에서 언어 재적용 후 지연 도착한 카드 DB의 영어 표시를 재현했고, 수정된 로더는 같은 조건에서 한국어 63,030개 항목 조회를 통과했습니다. 정규 6개 + 델타 20개 DB, 터치 보정, 화면 배율 200%, 기본 덱 삭제 수정도 유지합니다. 보고된 LiveContainer 신규 설치 기기에서의 최종 확인은 아직 필요합니다. 원본 패치에 아직 없는 번역은 포함되지 않습니다. 일반 사이드로딩 설치에는 재서명이 필요합니다.
 
 # [Project Ignis](https://github.com/ProjectIgnis): EDOPro
 
