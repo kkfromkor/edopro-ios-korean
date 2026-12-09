@@ -1,5 +1,6 @@
 """Package every upstream translation database and audit merged text coverage."""
 import hashlib
+from contextlib import closing
 import json
 import re
 import shutil
@@ -24,7 +25,7 @@ def language_repositories():
 
 
 def translation_rows(path):
-    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             raise ValueError(f"Corrupt translation database: {path}")
         return list(db.execute("SELECT id," + ",".join(FIELDS) + " FROM texts ORDER BY id"))

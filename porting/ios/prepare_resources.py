@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Assemble and validate the Korean iOS runtime using pinned local sources."""
 import hashlib
+from contextlib import closing
 import json
 from pathlib import Path
 import re
@@ -32,7 +33,7 @@ def revision(path):
 
 
 def inspect_database(path):
-    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             raise ValueError(f"Corrupt database: {path}")
         names = [row[0] for row in db.execute("SELECT name FROM texts")]

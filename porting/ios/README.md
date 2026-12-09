@@ -1,13 +1,14 @@
 # EDOPro 한국어 iOS 포팅
 
-2026-12-06 기본 덱 삭제 처리와 삭제 상태 유지를 수정한 build 7의 컴파일·서명·IPA 패키징을 완료했습니다. 기존 터치 보정과 인게임 화면 배율 200%는 유지합니다. LiveContainer 실기기 확인은 별도로 필요합니다.
+정규·델타 한글 패치를 모두 포함한 build 8의 컴파일·서명·IPA 패키징을 완료했습니다. 기존 설치의 번역 파일도 갱신하며, 터치 보정·인게임 화면 배율 200%·기본 덱 삭제 수정은 유지합니다. LiveContainer 실기기 확인은 별도로 필요합니다.
 
-- [IPA 다운로드](https://github.com/kkfromkor/edopro-ios-korean/releases/download/ios-korean-7/EDOPro-Korean-arm64.ipa) (134,574,656 bytes)
-- [성공한 빌드](https://github.com/kkfromkor/edopro-ios-korean/actions/runs/47662298345), 소스 `8cbac008580a6b43917da29d27d22bde37eefc21`
-- SHA-256: `ae62f49f8507d43cee5100cd38d22ecc21ea569beba0c3e2abe05d325b9af666`
-- Apple Foundation 덱 저장소 검사, C++ 터치 좌표·설정 이전 검사, 리소스 21,424개, 통합 검사 5개, ARM64/iPhoneOS 바이너리·시스템 라이브러리 의존성·서명 존재·IPA 내 모든 리소스 해시 검사 통과
+- [IPA 다운로드](https://github.com/kkfromkor/edopro-ios-korean/releases/download/ios-korean-8/EDOPro-Korean-arm64.ipa) (135,164,488 bytes)
+- [성공한 빌드](https://github.com/kkfromkor/edopro-ios-korean/actions/runs/48311823999), 소스 `3552472d55cbd10afade03b678ada46a33b404af`
+- SHA-256: `6a4921be05fcb97799d8da83ce560fbf7179e9f78a691b1bcc4938416be23698`
+- Apple Foundation 덱 저장소·번역 업데이트 검사, C++ 터치 좌표·번역 필드 병합 검사, 리소스 21,446개, 통합 검사 6개, ARM64/iPhoneOS 바이너리·시스템 라이브러리 의존성·서명 존재·IPA 내 모든 리소스 해시 검사 통과
+- 정규·델타 DB 26개 원본 해시 일치. 한글 이름이 있는 ID 19,399개, 한국어 필드 63,030개 유지, 병합 중 한국어 필드 누락 0개. 백아 11개 ID의 이름·효과 번역 확인
 
-2026-11-20 로컬 검증: 리소스 21,423개 생성, 한국어 DB 6종 SQLite 무결성 검사, 현대 한글 11,172자 폰트 검사, 통합 검사 4개, Python 구문·Bash 구문·`git diff --check` 통과. 기본 한국어 `cards.cdb`에는 14,546개 항목이 있고 그중 14,459개 이름에 한글이 포함되어 있습니다. 이는 번역 완성률을 뜻하지 않습니다.
+Windows 로컬에서도 동일한 리소스 통합 검사 6개와 Python 구문·`git diff --check`를 통과했습니다. 현대 한글 11,172자를 모두 지원하는 폰트를 포함합니다.
 
 ## 가져온 소스
 
@@ -55,7 +56,7 @@ Windows PowerShell만으로 iOS 바이너리를 컴파일할 수는 없습니다
 
 공개 소스 저장소: https://github.com/kkfromkor/edopro-ios-korean
 
-`.github/workflows/ios-korean.yml`은 `ios-korean` 브랜치 업로드 또는 수동 실행으로 빌드합니다. 성공 시 검사 결과와 IPA를 공개 시험 릴리스에 올립니다. `ios-korean-7` 릴리스까지 전체 과정이 성공했습니다.
+`.github/workflows/ios-korean.yml`은 `ios-korean` 브랜치 업로드 또는 수동 실행으로 빌드합니다. 성공 시 검사 결과와 IPA를 공개 시험 릴리스에 올립니다. `ios-korean-8` 릴리스까지 전체 과정이 성공했습니다.
 
 1. 원본의 cctools iOS 툴체인과 ARM64 vcpkg 의존성 설치
 2. `bash porting/ios/build.sh` 실행: 정적 듀얼 엔진/Lua를 포함한 `ygopro` 타깃 빌드
