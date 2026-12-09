@@ -44,11 +44,7 @@ jobs:
         with:
           submodules: recursive
       - name: Install archive tools
-        run: sudo apt-get update && sudo apt-get install -y p7zip-full zip libirrlicht-dev libfmt-dev libsqlite3-dev nlohmann-json3-dev
-      - name: Reproduce build 8 and test actual card text lookup
-        run: |
-          python3 porting/ios/prepare_resources.py
-          bash porting/ios/tests/run_data_manager_test.sh
+        run: sudo apt-get update && sudo apt-get install -y p7zip-full zip libsqlite3-dev
       - name: Install upstream iOS cross compiler
         run: |
           curl --fail --location --retry 3 https://github.com/edo9300/cctools-build/releases/download/osxcross/cctools-ios.tar.xz -o /tmp/cctools-ios.tar.xz
@@ -58,6 +54,10 @@ jobs:
         run: |
           bash travis/install-premake5.sh
           bash travis/dependencies.sh
+      - name: Reproduce build 8 and test actual card text lookup
+        run: |
+          python3 porting/ios/prepare_resources.py
+          bash porting/ios/tests/run_data_manager_test.sh
       - name: Build and assemble Korean app
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror porting/ios/tests/ios_layout_test.cpp -o /tmp/ios-layout-test
