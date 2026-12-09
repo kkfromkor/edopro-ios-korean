@@ -21,6 +21,12 @@ jobs:
             gframe/iOS/ios_deck_storage.mm porting/ios/tests/ios_deck_storage_test.mm \
             -o /tmp/ios-deck-storage-test
           /tmp/ios-deck-storage-test
+      - name: Test Korean patch upgrades with native Apple file APIs
+        run: |
+          clang++ -std=c++17 -Wall -Wextra -Werror -framework Foundation \
+            gframe/iOS/ios_korean_patch.mm porting/ios/tests/ios_korean_patch_test.mm \
+            -o /tmp/ios-korean-patch-test
+          /tmp/ios-korean-patch-test
   ios-arm64:
     needs: deck-storage-tests
     runs-on: ubuntu-24.04
@@ -52,6 +58,8 @@ jobs:
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror porting/ios/tests/ios_layout_test.cpp -o /tmp/ios-layout-test
           /tmp/ios-layout-test
+          g++ -std=c++17 -Wall -Wextra -Werror porting/ios/tests/korean_translation_test.cpp -o /tmp/korean-translation-test
+          /tmp/korean-translation-test
           bash porting/ios/build.sh
           python3 -m unittest discover -s porting/ios/tests -v
       - name: Ad hoc sign and archive

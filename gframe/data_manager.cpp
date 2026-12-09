@@ -1,4 +1,6 @@
 #include "data_manager.h"
+#include "game_config.h"
+#include "korean_translation.h"
 #include <IReadFile.h>
 #include <sqlite3.h>
 #include <nlohmann/json.hpp>
@@ -184,6 +186,7 @@ bool DataManager::ParseLocaleDB(sqlite3* pDB) {
 	if(sqlite3_prepare_v2(pDB, SELECT_STMT_LOCALE.data(), static_cast<int>(SELECT_STMT_LOCALE.size() + 1), &pStmt, 0) != SQLITE_OK)
 		return Error(pDB);
 	auto indexesiterator = indexes.begin();
+	const bool mergeKorean = gGameConfig && gGameConfig->locale == EPRO_TEXT("Korean");
 	for(int step = sqlite3_step(pStmt); step != SQLITE_DONE; step = sqlite3_step(pStmt)) {
 		if(step == SQLITE_WARNING || step == SQLITE_NOTICE)
 			continue;
@@ -195,18 +198,29 @@ bool DataManager::ParseLocaleDB(sqlite3* pDB) {
 		CardString& cs = locales[code];
 		auto ptr = &cs;
 
-		if(GetWstring(cs.name, pStmt, 1))
+		auto readField = [&](std::wstring& field, int column) {
+			if(mergeKorean) {
+				std::wstring incoming;
+				GetWstring(incoming, pStmt, column);
+				MergeKoreanTranslation(field, std::move(incoming));
+			} else {
+				GetWstring(field, pStmt, column);
+			}
+		};
+		readField(cs.name, 1);
+		if(!cs.name.empty())
 			cs.uppercase_name = Utils::ToUpperNoAccents(cs.name);
 		else
 			cs.uppercase_name.clear();
 
-		if(GetWstring(cs.text, pStmt, 2))
+		readField(cs.text, 2);
+		if(!cs.text.empty())
 			cs.uppercase_text = Utils::ToUpperNoAccents(cs.text);
 		else
 			cs.uppercase_text.clear();
 
 		for(int i = 0; i < 16; ++i)
-			(void)GetWstring(cs.desc[i], pStmt, i + 3);
+			readField(cs.desc[i], i + 3);
 
 		CardDataM* card_data = nullptr;
 		if(indexesiterator != indexes.end()) {

@@ -7,3 +7,6 @@
 [submodule "porting/ios/distribution"]
 	path = porting/ios/distribution
 	url = https://github.com/ProjectIgnis/Distribution.git
+[submodule "localization/korean-delta"]
+	path = localization/korean-delta
+	url = https://github.com/Team-AllYGOPro/edopro-korean-delta.git

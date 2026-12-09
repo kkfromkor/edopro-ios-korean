@@ -12,6 +12,7 @@
 #include "porting_ios.h"
 #include "ios_layout.h"
 #include "ios_deck_storage.h"
+#include "ios_korean_patch.h"
 
 static epro::mutex* queued_messages_mutex;
 static std::deque<std::function<void()>>* events;
@@ -295,8 +296,9 @@ bool prepareBundledResources(const epro::path_string& workdir) {
 			return false;
 		}
 		NSDirectoryEnumerator* enumerator = [manager enumeratorAtPath:source];
+		const bool hasKoreanPatch = [manager fileExistsAtPath:[source stringByAppendingPathComponent:@"config/languages/Korean/patch-manifest.json"]];
 		for(NSString* relative in enumerator) {
-			if([relative isEqual:@"deck"]) {
+			if([relative isEqual:@"deck"] || (hasKoreanPatch && [relative isEqual:@"config/languages/Korean"])) {
 				[enumerator skipDescendants];
 				continue;
 			}
@@ -315,6 +317,11 @@ bool prepareBundledResources(const epro::path_string& workdir) {
 				NSLog(@"EDOPro resource setup failed for %@: %@", relative, error);
 				return false;
 			}
+		}
+		std::string patchError;
+		if(!ios::installKoreanPatch(source.UTF8String, workdir, patchError)) {
+			NSLog(@"EDOPro Korean patch setup failed: %s", patchError.c_str());
+			return false;
 		}
 		return true;
 	}

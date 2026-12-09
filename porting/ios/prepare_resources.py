@@ -8,10 +8,12 @@ import shutil
 import sqlite3
 import struct
 import subprocess
+from korean_patch import package_translations, language_repositories
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "build/ios-korean/EDOProResources"
 KOREAN = ROOT / "localization/korean"
+DELTA = ROOT / "localization/korean-delta"
 DISTRIBUTION = ROOT / "porting/ios/distribution"
 FONTS = ROOT / "porting/ios/fonts"
 CACERT = ROOT / "porting/ios/certificates/cacert.pem"
@@ -37,7 +39,7 @@ def inspect_database(path):
         # Language packs are loaded by LoadLocaleDB, never as gameplay rules.
         return {
             "cards": len(names),
-            "korean_names": sum(bool(re.search(r"[가-힣]", name)) for name in names),
+            "korean_names": sum(bool(re.search(r"[가-힣]", name or "")) for name in names),
             "sha256": sha256(path),
         }
 
@@ -97,7 +99,7 @@ def prepare():
     required = [DISTRIBUTION / "config/configs.json",
                 DISTRIBUTION / "script/utility.lua",
                 DISTRIBUTION / "expansions/cards.cdb",
-                KOREAN / "cards.cdb", KOREAN / "strings.conf",
+                KOREAN / "cards.cdb", KOREAN / "strings.conf", DELTA / "pre-imph.cdb",
                 FONTS / FONT, FONTS / "LICENSE", CACERT]
     for path in required:
         if not path.is_file():
@@ -126,9 +128,8 @@ def prepare():
         (OUTPUT / name).mkdir(exist_ok=True)
 
     language = OUTPUT / "config/languages/Korean"
-    language.mkdir(parents=True, exist_ok=True)
-    for path in [*KOREAN.glob("*.cdb"), KOREAN / "strings.conf", KOREAN / "LICENSE"]:
-        shutil.copy2(path, language / path.name)
+    patch = package_translations(KOREAN, DELTA, language,
+                                 {"regular": revision(KOREAN), "delta": revision(DELTA)}, inspect_database)
     shutil.copy2(FONTS / FONT, OUTPUT / "fonts" / FONT)
     shutil.copy2(FONTS / "LICENSE", OUTPUT / "fonts/NotoSansCJKkr-OFL.txt")
     shutil.copy2(DISTRIBUTION / "LICENSE", OUTPUT / "LICENSE-Distribution.txt")
@@ -150,23 +151,18 @@ def prepare():
         {"url": "https://pics.projectignis.org:2096/field/{}.png", "type": "field"},
         {"url": "https://pics.projectignis.org:2096/pics/cover/{}.jpg", "type": "cover"},
     ]
-    user.setdefault("repos", []).append({
-        "url": "https://github.com/Team-AllYGOPro/edopro-korean.git",
-        "repo_name": "Korean translation (Team-AllYGOPro)",
-        "repo_path": "./repositories/korean",
-        "data_path": ".", "is_language": True, "language": "Korean",
-        "should_read": True, "should_update": True,
-    })
+    user.setdefault("repos", []).extend(language_repositories())
     config.write_text(json.dumps(user, indent=2, ensure_ascii=False) + "\n", "utf-8")
     print("Recording source revisions and packaged file hashes...", flush=True)
     manifest = {
-        "edopro": revision(ROOT), "korean": revision(KOREAN),
+        "edopro": revision(ROOT), "korean": revision(KOREAN), "korean_delta": revision(DELTA),
         "distribution": revision(DISTRIBUTION),
         "scripts": revision(DISTRIBUTION / "script"),
         "base_database": revision(DISTRIBUTION / "expansions"),
         "font": {"source": "https://github.com/notofonts/noto-cjk", "commit": FONT_COMMIT,
                  "sha256": sha256(FONTS / FONT), "hangul_syllables": 11172},
         "korean_databases": databases,
+        "korean_patch": patch,
         "files": {str(p.relative_to(OUTPUT)).replace("\\", "/"): sha256(p)
                   for p in sorted(OUTPUT.rglob("*")) if p.is_file()},
     }

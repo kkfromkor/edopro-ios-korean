@@ -6,7 +6,8 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from prepare_resources import OUTPUT, KOREAN, FONT, sha256
+from prepare_resources import OUTPUT, KOREAN, DELTA, FONT, sha256
+from korean_patch import audit_translations, translation_rows, WHITE_FOREST_IDS, language_repositories
 from package_app import validate_binary
 
 
@@ -44,6 +45,29 @@ class KoreanResourceIntegrationTests(unittest.TestCase):
         self.assertEqual(repo["data_path"], ".")
         self.assertTrue((OUTPUT / "script/utility.lua").is_file())
         self.assertTrue((OUTPUT / "expansions/cards.cdb").is_file())
+
+    def test_every_regular_and_delta_database_is_included_without_translation_loss(self):
+        language = OUTPUT / "config/languages/Korean"
+        manifest = json.loads((language / "patch-manifest.json").read_text("utf-8"))
+        expected = {}
+        for source, prefix in [(KOREAN, ""), (DELTA, "zz-delta-")]:
+            for db in source.glob("*.cdb"):
+                expected[prefix + db.name] = sha256(db)
+        self.assertEqual(set(manifest["databases"]), set(expected))
+        self.assertEqual({p.name for p in language.glob("*.cdb")}, set(expected))
+        self.assertGreaterEqual(len(expected), 26)
+        for name, digest in expected.items():
+            self.assertEqual(sha256(language / name), digest, name)
+        coverage = audit_translations(sorted(language.glob("*.cdb"), key=lambda p: p.name.lower()))
+        self.assertEqual(coverage, manifest["coverage"])
+        self.assertEqual(coverage["lost_korean_fields"], 0)
+        self.assertGreaterEqual(coverage["korean_name_ids"], 19399)
+        source_theme = {str(row[0]): list(row[1:3]) for row in translation_rows(DELTA / "pre-imph.cdb")
+                        if row[0] in WHITE_FOREST_IDS}
+        self.assertEqual(coverage["white_forest"], source_theme)
+        user = json.loads((OUTPUT / "config/user_configs.json").read_text("utf-8"))
+        self.assertEqual(user["repos"][-2:], language_repositories())
+        self.assertEqual(manifest["repositories"], language_repositories())
 
     def test_https_and_image_sources_are_configured(self):
         context = ssl.create_default_context(cafile=str(OUTPUT / "cacert.pem"))

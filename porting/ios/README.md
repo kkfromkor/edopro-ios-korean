@@ -14,10 +14,13 @@
 - EDOPro: https://github.com/edo9300/edopro (`origin`)
 - 듀얼 엔진과 Lua: 기존 `ocgcore` 재귀 서브모듈
 - 한국어 카드 DB/메뉴: https://github.com/Team-AllYGOPro/edopro-korean (`localization/korean`)
+- 한국어 델타 패치: https://github.com/Team-AllYGOPro/edopro-korean-delta (`localization/korean-delta`)
 - 공식 배포 리소스: https://github.com/ProjectIgnis/Distribution (`porting/ios/distribution`)
 - 한국어 폰트: https://github.com/notofonts/noto-cjk, 커밋 `165c01b46ea533872e002e0785ff17e44f6d97d8`, `Sans/OTF/Korean/NotoSansCJKkr-Regular.otf`
 
-한국어 패치는 정식 저장소를 사용합니다. `edopro-korean-delta` 테스트 패치는 포함하지 않습니다. 카드의 게임 규칙은 공식 DB에서 읽고 한국어 DB는 언어팩으로 읽습니다. 각 원본 라이선스도 리소스에 함께 복사합니다.
+한국어 패치는 정규 `d3c2b19`와 델타 `3a11ad1` 커밋의 모든 DB를 포함합니다. 정규 6개와 델타 20개를 파일 제외 없이 복사하며, 델타에는 `zz-delta-` 접두사를 붙여 파일명 충돌을 피하고 정규 패치 다음에 읽습니다. 러시·선행 공개 카드와 `-en` 파일에 들어 있는 한국어도 포함합니다. 카드의 게임 규칙은 공식 DB에서 읽고 한국어 DB는 언어팩으로 읽습니다. 양쪽 원본 라이선스도 리소스에 함께 복사합니다.
+
+한국어에서는 카드 이름·효과·16개 선택 문구를 항목별로 합칩니다. 뒤에 읽는 파일의 빈칸 또는 영어가 이미 있는 한국어를 지우지 않으며, 새로운 한국어 번역은 반영합니다. 모든 원본 DB의 해시와 병합 후 한글 필드 유지 여부, 백아 11개 ID의 이름·효과를 검증합니다. 카드 ID에는 대체/선행 ID가 포함되므로 서로 다른 카드 장수나 전체 번역 완성률을 뜻하지 않습니다. 원본 패치 자체에 없는 번역을 만들어 추가하지는 않습니다.
 
 ## 로컬 리소스 준비
 
@@ -39,9 +42,9 @@ python porting/ios/prepare_resources.py
 ```
 
 - 공식 텍스처, 설정, 카드 DB, 카드 스크립트, 덱, 사운드와 퍼즐
-- `config/languages/Korean/`: 한국어 카드 DB 6종, `strings.conf`, 라이선스
+- `config/languages/Korean/`: 정규 6개 + 델타 20개 DB, `strings.conf`, 양쪽 라이선스와 패치 명세
 - 한국어 기본 언어 설정과 Noto Sans CJK KR 폰트
-- 정식 한국어 저장소에서 번역을 갱신하는 언어 저장소 설정
+- 정규와 델타 한국어 저장소에서 번역을 갱신하는 언어 저장소 설정
 - 원본 커밋과 파일 SHA-256을 기록한 `resource-manifest.json`
 
 준비 스크립트는 생성 폴더만 다시 만들며 소스 서브모듈은 수정하지 않습니다. SQLite 무결성, 한국어 카드 이름/메뉴, 현대 한글 11,172자의 폰트 수록 여부를 검사합니다.
@@ -65,7 +68,7 @@ ad hoc 서명은 일반 아이폰 설치용 개발자 서명이 아닙니다. �
 
 ## 초기 iOS 변경
 
-`gframe/iOS/porting_ios.mm`에서 앱 안의 `EDOProResources`를 Documents 폴더에 복사한 후 시작하도록 연결했습니다. 이미 존재하는 파일은 건드리지 않아 설정·덱을 보존합니다. 기본 덱은 최초 설치 때만 복사하며 삭제한 덱을 재생성하지 않습니다. 번역 갱신은 언어 저장소가 담당합니다. 나머지 번들 리소스 자체의 업그레이드 정책은 후속 작업입니다.
+`gframe/iOS/porting_ios.mm`에서 앱 안의 `EDOProResources`를 Documents 폴더에 복사한 후 시작하도록 연결했습니다. 설정·덱 등 기존 사용자 파일은 보존합니다. 기본 덱은 최초 설치 때만 복사하며 삭제한 덱을 재생성하지 않습니다. `ios_korean_patch.mm`은 번들 패치 버전이 바뀔 때 명세에 있는 번역 파일만 갱신하고, 정규·델타 언어 저장소를 설정에 병합합니다. 사용자 DB·추가 설정·자동 갱신 선호는 유지하며, 같은 패치로 재실행하면 번역을 다시 덮어쓰지 않습니다. 이전 명세에 있던 폐기된 패치 파일만 제거합니다. 나머지 번들 리소스 자체의 업그레이드 정책은 후속 작업입니다.
 
 ## 기본 덱 삭제 대응
 

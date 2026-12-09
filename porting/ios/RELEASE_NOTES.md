@@ -1,5 +1,11 @@
 한국어 카드 데이터·메뉴·한글 폰트를 포함한 EDOPro iOS ARM64 시험 빌드입니다.
 
+- 정규 한글 패치 6개 DB + 델타 패치 20개 DB를 전부 포함합니다. 러시·선행 공개 카드 및 `-en` 파일 안의 한국어도 포함했습니다. 정규 소스 `d3c2b19`, 델타 소스 `3a11ad1` 기준입니다.
+- 백아 테마 11개 카드 ID의 이름·효과 번역을 확인했습니다. 카드 ID에는 대체 ID가 포함됩니다.
+- 카드 이름·효과·선택 문구를 항목별로 합쳐, 빈칸이나 영어가 기존 한국어를 지우지 않도록 수정했습니다. 전체 원본 DB와 파일 해시를 비교하고 병합 후 한국어 필드 누락을 검사합니다.
+- 기존 앱에 업데이트하면 번들 번역도 새 버전으로 갱신됩니다. 덱·사용자 설정·직접 넣은 DB는 유지하며 정규·델타 번역 자동 갱신 경로를 함께 등록합니다.
+- 원본 정규/델타 패치에 있는 번역을 모두 포함한 버전입니다. 원본에 아직 없는 번역까지 보장하는 것은 아닙니다.
+
 - LiveContainer에서 보고된 기본 덱 삭제 문제에 대응하여 iOS의 파일 삭제 처리를 보강했습니다. 선택한 덱 파일과 덱 폴더의 잠금·쓰기 제한 때문에 삭제가 실패하면 해당 항목의 속성을 복구하고 다시 삭제합니다.
 - 기본 덱은 최초 설치 때만 복사합니다. 이전 버전에서 업데이트해도 사용자가 삭제한 기본 덱을 다시 채우지 않습니다.
 - 삭제 실패 시 파일 오류를 화면과 로그에 표시하고, 마지막 덱 삭제 후 편집 화면을 비웁니다.
@@ -17,4 +23,4 @@
 
 터치 좌표·설정 이전과 덱 저장소 동작을 자동 검사하는 시험판입니다. 수정 후 실제 기기의 삭제·터치·대전 확인은 별도로 필요합니다. 공식 카드 이미지 서버와 HTTPS 인증서 묶음을 포함합니다. WindBot AI는 포함하지 않았습니다. 첫 실행에 기본 리소스를 Documents에 복사합니다.
 
-원본: [EDOPro](https://github.com/edo9300/edopro), [한국어 패치](https://github.com/Team-AllYGOPro/edopro-korean), [공식 배포 리소스](https://github.com/ProjectIgnis/Distribution), [Noto CJK 폰트](https://github.com/notofonts/noto-cjk). 각 프로젝트의 라이선스를 포함합니다. 이 저장소의 해당 릴리스 태그와 재귀 서브모듈에서 빌드 소스를 확인할 수 있습니다.
+원본: [EDOPro](https://github.com/edo9300/edopro), [한국어 패치](https://github.com/Team-AllYGOPro/edopro-korean), [델타 한글 패치](https://github.com/Team-AllYGOPro/edopro-korean-delta), [공식 배포 리소스](https://github.com/ProjectIgnis/Distribution), [Noto CJK 폰트](https://github.com/notofonts/noto-cjk). 각 프로젝트의 라이선스를 포함합니다. 이 저장소의 해당 릴리스 태그와 재귀 서브모듈에서 빌드 소스를 확인할 수 있습니다.
