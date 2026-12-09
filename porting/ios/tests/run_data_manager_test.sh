@@ -14,6 +14,7 @@ for source in build/ios-korean/runtime-test/build8 gframe; do
     # SQLite is linked to the host library; fmt runs in header-only mode.
     g++ -std=c++17 -O1 -ffunction-sections -fdata-sections -DFMT_HEADER_ONLY \
         -I"$source" -Igframe -I"${VCPKG_ROOT:-./vcpkg2}/installed/arm64-ios/include" \
+        -I"${VCPKG_ROOT:-./vcpkg2}/installed/arm64-ios/include/irrlicht" \
         "$source/data_manager.cpp" gframe/ireadfile_sqlite.cpp \
         porting/ios/tests/data_manager_locale_test.cpp \
         -Wl,--gc-sections -lsqlite3 -o build/ios-korean/runtime-test/loader-test
