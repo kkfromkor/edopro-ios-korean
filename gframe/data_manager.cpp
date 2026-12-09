@@ -46,12 +46,8 @@ DataManager::~DataManager() {
 }
 
 void DataManager::ClearLocaleTexts() {
-	for(auto& [code, localized_card_data] : indexes) {
-		auto& [card_data, localized_string] = localized_card_data;
-		localized_string = nullptr;
-		if(card_data)
-			card_data->_locale_strings = nullptr;
-	}
+	for(auto& [code, card] : cards)
+		card._locale_strings = nullptr;
 	locales.clear();
 }
 
@@ -103,7 +99,6 @@ bool DataManager::ParseDB(sqlite3* pDB) {
 	sqlite3_stmt* pStmt;
 	if(sqlite3_prepare_v2(pDB, SELECT_STMT.data(), static_cast<int>(SELECT_STMT.size() + 1), &pStmt, 0) != SQLITE_OK)
 		return Error(pDB);
-	auto indexesiterator = indexes.begin();
 	for(int step = sqlite3_step(pStmt); step != SQLITE_DONE; step = sqlite3_step(pStmt)) {
 		if(step == SQLITE_WARNING || step == SQLITE_NOTICE)
 			continue;
@@ -111,14 +106,10 @@ bool DataManager::ParseDB(sqlite3* pDB) {
 			return Error(pDB, pStmt);
 		uint32_t code = static_cast<uint32_t>(sqlite3_column_int64(pStmt, 0));
 		auto ptr = &cards[code];
-		CardString*& localestring = ptr->_locale_strings;
-		localestring = nullptr;
-		if(indexesiterator != indexes.end()) {
-			while(indexesiterator != indexes.end() && indexesiterator->first < code)
-				indexesiterator++;
-			if(indexesiterator != indexes.end() && indexesiterator->first == code)
-				localestring = indexesiterator->second.second;
-		}
+		// Repositories may supply gameplay data after the language pack. Bind
+		// directly to the current translation, including after a locale reload.
+		const auto localized = locales.find(code);
+		ptr->_locale_strings = localized != locales.end() ? &localized->second : nullptr;
 		CardString& cs = ptr->_strings;
 		CardDataC& cd = ptr->_data;
 		cd.code = code;
@@ -170,10 +161,6 @@ bool DataManager::ParseDB(sqlite3* pDB) {
 		for(int i = 0; i < 16; ++i)
 			(void)GetWstring(cs.desc[i], pStmt, i + 13);
 
-		if(localestring)
-			indexesiterator->second.first = ptr;
-		else
-			indexesiterator = indexes.emplace_hint(indexesiterator, cd.code, std::make_pair(ptr, localestring));
 	}
 	sqlite3_finalize(pStmt);
 	sqlite3_close(pDB);
@@ -185,7 +172,6 @@ bool DataManager::ParseLocaleDB(sqlite3* pDB) {
 	sqlite3_stmt* pStmt;
 	if(sqlite3_prepare_v2(pDB, SELECT_STMT_LOCALE.data(), static_cast<int>(SELECT_STMT_LOCALE.size() + 1), &pStmt, 0) != SQLITE_OK)
 		return Error(pDB);
-	auto indexesiterator = indexes.begin();
 	const bool mergeKorean = gGameConfig && gGameConfig->locale == EPRO_TEXT("Korean");
 	for(int step = sqlite3_step(pStmt); step != SQLITE_DONE; step = sqlite3_step(pStmt)) {
 		if(step == SQLITE_WARNING || step == SQLITE_NOTICE)
@@ -222,19 +208,9 @@ bool DataManager::ParseLocaleDB(sqlite3* pDB) {
 		for(int i = 0; i < 16; ++i)
 			readField(cs.desc[i], i + 3);
 
-		CardDataM* card_data = nullptr;
-		if(indexesiterator != indexes.end()) {
-			while(indexesiterator != indexes.end() && indexesiterator->first < code)
-				indexesiterator++;
-			if(indexesiterator != indexes.end() && indexesiterator->first == code)
-				card_data = indexesiterator->second.first;
-		}
-		if(card_data) {
-			card_data->_locale_strings = ptr;
-			indexesiterator->second.second = ptr;
-		} else {
-			indexesiterator = indexes.emplace_hint(indexesiterator, code, std::make_pair(card_data, ptr));
-		}
+		const auto card = cards.find(code);
+		if(card != cards.end())
+			card->second._locale_strings = ptr;
 	}
 	sqlite3_finalize(pStmt);
 	sqlite3_close(pDB);

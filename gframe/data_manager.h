@@ -234,7 +234,6 @@ private:
 	bool ParseLocaleDB(sqlite3* pDB);
 	bool Error(sqlite3* pDB, sqlite3_stmt* pStmt = nullptr) const;
 	std::unordered_map<uint32_t, CardString> locales;
-	indexed_map<CardDataM*, CardString*> indexes;
 	LocaleStringHelper _counterStrings;
 	LocaleStringHelper _victoryStrings;
 	LocaleStringHelper _setnameStrings;
